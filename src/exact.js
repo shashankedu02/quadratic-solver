@@ -7,8 +7,8 @@ export const MAX_DIGITS = 15;
 /** Trial-division limit when pulling square factors out of the discriminant. */
 const FACTOR_LIMIT = 20000n;
 
-const abs = (n) => (n < 0n ? -n : n);
-const gcd = (x, y) => {
+export const abs = (n) => (n < 0n ? -n : n);
+export const gcd = (x, y) => {
   x = abs(x);
   y = abs(y);
   while (y) [x, y] = [y, x % y];
@@ -63,9 +63,9 @@ export function simplifyRadical(n) {
   return { k, m, squarefree };
 }
 
-const signed = (n) => `${n < 0n ? "−" : ""}${abs(n)}`;
+export const signed = (n) => `${n < 0n ? "−" : ""}${abs(n)}`;
 
-const frac = (num, den) => {
+export const frac = (num, den) => {
   if (den < 0n) {
     num = -num;
     den = -den;
@@ -73,18 +73,17 @@ const frac = (num, den) => {
   const g = gcd(num, den) || 1n;
   return { num: num / g, den: den / g };
 };
-const fracText = ({ num, den }) => {
+export const fracText = ({ num, den }) => {
   const sign = num < 0n ? "−" : "";
   return den === 1n ? `${sign}${abs(num)}` : `${sign}${abs(num)}/${den}`;
 };
 
 /**
- * Exact roots, or null. The result describes both roots as  (−b ± coef·√radicand) / denom  (or with i for complex):
- *   { kind, text, roots: [text, text], re: {num, den}, im: {coef, radicand, den} | null, discriminant, squarefree }
- * `re` is the exact real part (the midpoint of the two roots); `im` is the exact ± part, coef·√radicand / den, and is null only for a repeated root.
- * For two distinct rational roots `im.radicand` is 1.
+ * The coefficients as whole numbers with no common factor (decimals multiplied up, then divided by their gcd), or null when
+ * the input is not an exact short decimal or a is 0. The equation Ax² + Bx + C = 0 has the same roots as ax² + bx + c = 0.
+ * `scaled` says whether anything changed, so a lesson can say "multiply through by ..." only when it is true.
  */
-export function exactRoots(a, b, c) {
+export function exactCoefficients(a, b, c) {
   const sa = toScaled(a);
   const sb = toScaled(b);
   const sc = toScaled(c);
@@ -94,10 +93,24 @@ export function exactRoots(a, b, c) {
   let A = up(sa);
   let B = up(sb);
   let C = up(sc);
+  const multiplier = 10n ** BigInt(scale);
   const g = gcd(gcd(A, B), C);
   A /= g;
   B /= g;
   C /= g;
+  return { A, B, C, multiplier, divisor: g };
+}
+
+/**
+ * Exact roots, or null. The result describes both roots as  (−b ± coef·√radicand) / denom  (or with i for complex):
+ *   { kind, text, roots: [text, text], re: {num, den}, im: {coef, radicand, den} | null, discriminant, squarefree }
+ * `re` is the exact real part (the midpoint of the two roots); `im` is the exact ± part, coef·√radicand / den, and is null only for a repeated root.
+ * For two distinct rational roots `im.radicand` is 1.
+ */
+export function exactRoots(a, b, c) {
+  const coefficients = exactCoefficients(a, b, c);
+  if (!coefficients) return null;
+  const { A, B, C } = coefficients;
 
   const D = B * B - 4n * A * C;
   const twoA = 2n * A;
