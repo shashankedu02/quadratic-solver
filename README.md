@@ -23,6 +23,10 @@ Exact roots shown under the decimals (real screenshot of the running page):
 - **Exact answers.** When the coefficients are exact decimals (up to 9 decimal places, 15 digits), roots are also shown exactly, with
   simplified radicals: `(5 ± √13) / 2`, `−2 and 1/2`, `−1 ± 2i`. The arithmetic uses BigInt, so nothing is rounded.
   Inputs that are not exact decimals (for example dragged graph values such as 0.30000000000000004) show decimals only.
+- **Learn panel (teaching mode).** For exact-decimal inputs, worked solutions by factoring, completing the square and the quadratic formula,
+  a note on which method fits (from the discriminant), and an exact substitution check of each root. Each step is asserted against the one
+  before while the lesson is built, so a lesson that displays has consistent steps. Factoring is shown only when Δ is a perfect square.
+  ![Learn panel for x² − 5x + 3 = 0](docs/screenshot-teaching.png)
 - **Vertex, axis of symmetry, y-intercept, and min/max.**
 - **Standard, vertex and factored forms**, plus a step-by-step working panel with a Vieta check.
 - **An interactive graph:**
@@ -63,6 +67,9 @@ The tests cover:
 - exact roots (`tests/exact.test.js`): rational, irrational, complex and repeated cases; simplified radicals; decimals scaled not
   rounded; inputs refused when not exact; and two generated checks: 3000 random equations where the exact roots agree with the numeric
   solver to 1e-9 relative, and 1500 where the exact Vieta identities (sum = −b/a, product = c/a) hold in exact arithmetic.
+- teaching mode (`tests/teach.test.js`): a lesson is built for every equation in a grid of about 2,900 (integer and decimal coefficients) and
+  the exact check verifies each one; factors expand back to the original coefficients; the completing-the-square right side equals
+  Δ/4a²; the hint follows Δ; and a negative control shows the exact check rejects wrong roots.
 
 ## Structure
 
@@ -72,8 +79,9 @@ styles.css          dark/light design tokens and layout
 src/quadratic.js    pure maths: solve, describe, forms, view fitting (no DOM)
 scripts/precision.js reproduces the numbers in docs/PRECISION.md
 src/exact.js        exact roots with BigInt: fractions, simplified radicals, exact complex form (no DOM)
+src/teach.js        worked solutions with self-checked steps and an exact substitution check (no DOM)
 src/app.js          interface: inputs, results, canvas graph, dragging, URL state
-tests/              node:test suites for src/quadratic.js and src/exact.js
+tests/              node:test suites for src/quadratic.js, src/exact.js and src/teach.js
 ```
 
 ## Limitations
@@ -81,7 +89,9 @@ tests/              node:test suites for src/quadratic.js and src/exact.js
 - Exact form: a square factor of the discriminant is pulled out by trial division up to 20 000. If a larger prime square is hiding in
   Δ the radical is still correct but not fully simplified, and the working panel says so. The exact line was checked in headless Chrome
   (`?a=1&b=-5&c=3` and three other equations); it was not tested on a phone or with a screen reader.
-
+- Learn panel: checked in headless Chrome on one equation (`?a=1&b=-5&c=3`) for rendering and console errors; not tested on a phone or with a
+  screen reader. Steps are checked by the code and the tests, but the wording of the explanations has not been reviewed by a teacher.
+  It shows nothing for coefficients that are not exact decimals.
 - Real coefficients only. Coefficients beyond about 10¹⁵⁴ overflow b² in double precision.
 - Dragging the stretch handle keeps |a| ≥ 0.001 (at a = 0 the curve is a straight line), and the app says so while
   it is holding the value.
