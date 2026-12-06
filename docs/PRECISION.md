@@ -17,7 +17,7 @@ Reproduce with `node scripts/precision.js`; the numbers below are asserted in `t
 | 10¹⁰ | 0 | 1 (the root is lost) | −1.000000000000000e-10 | below 10⁻¹⁵ |
 
 At b = 10⁸ the textbook answer is wrong in its first digit; at b = 10¹⁰ it reports zero. The stable form stays within a few units
-in the last place for every b tested (10², 10⁴, 10⁶, 10⁸, 10¹⁰, 10¹²).
+in the last place for every b tested (10⁴, 10⁶, 10⁸, 10¹⁰, 10¹²; the four-term reference series is not accurate enough below 10⁴ to judge).
 
 ## What this does not show
 - Only one family of equations (a = c = 1, large positive b). Other cancellations (for example b² ≈ 4ac, which is a

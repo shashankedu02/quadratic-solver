@@ -16,7 +16,7 @@ test("the textbook formula loses the small root as b grows (numbers quoted in do
 });
 
 test("the stable form stays within a few units in the last place for every b", () => {
-  for (const row of table([1e2, 1e4, 1e6, 1e8, 1e10, 1e12])) {
+  for (const row of table([1e4, 1e6, 1e8, 1e10, 1e12])) {
     assert.ok(row.stableRelError <= 1e-15, `b=${row.b}: ${row.stableRelError}`);
   }
 });
