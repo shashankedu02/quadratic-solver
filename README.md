@@ -9,12 +9,19 @@ the vertex, the axis and the three standard forms, plus a parabola you can resha
 
 <img src="docs/screenshot-dark.png" alt="Quadratic Solver showing x² − 5x + 6 = 0 with roots 2 and 3, the vertex, the forms and an interactive graph" width="760">
 
+Exact roots shown under the decimals (real screenshot of the running page):
+
+<img src="docs/screenshot-exact.png" alt="x² − 5x + 3 = 0 with decimal roots 0.697224 and 4.30278 and the exact form (5 ± √13) / 2" width="760">
+
 ## Features
 
 - **Numerically stable roots.** The textbook formula (−b ± √Δ) / 2a subtracts two nearly equal numbers when b² ≫ 4ac.
   This app uses q = −(b + sign(b)·√Δ)/2, x₁ = q/a, x₂ = c/q instead.
   - Try the *Precision test* preset (a = 1, b = 10⁸, c = 1): both roots, −10⁸ and −10⁻⁸, come out accurate.
 - **Real, repeated and complex roots**, with the discriminant explained.
+- **Exact answers.** When the coefficients are exact decimals (up to 9 decimal places, 15 digits), roots are also shown exactly, with
+  simplified radicals: `(5 ± √13) / 2`, `−2 and 1/2`, `−1 ± 2i`. The arithmetic uses BigInt, so nothing is rounded.
+  Inputs that are not exact decimals (for example dragged graph values such as 0.30000000000000004) show decimals only.
 - **Vertex, axis of symmetry, y-intercept, and min/max.**
 - **Standard, vertex and factored forms**, plus a step-by-step working panel with a Vieta check.
 - **An interactive graph:**
@@ -51,7 +58,10 @@ The tests cover:
 - rejection of a = 0 and non-finite input;
 - vertex round trips;
 - the graph fit containing every point of interest;
-- number and polynomial formatting.
+- number and polynomial formatting;
+- exact roots (`tests/exact.test.js`): rational, irrational, complex and repeated cases; simplified radicals; decimals scaled not
+  rounded; inputs refused when not exact; and two generated checks: 3000 random equations where the exact roots agree with the numeric
+  solver to 1e-9 relative, and 1500 where the exact Vieta identities (sum = −b/a, product = c/a) hold in exact arithmetic.
 
 ## Structure
 
@@ -59,11 +69,16 @@ The tests cover:
 index.html          markup and accessibility labels
 styles.css          dark/light design tokens and layout
 src/quadratic.js    pure maths: solve, describe, forms, view fitting (no DOM)
+src/exact.js        exact roots with BigInt: fractions, simplified radicals, exact complex form (no DOM)
 src/app.js          interface: inputs, results, canvas graph, dragging, URL state
-tests/              node:test suite for src/quadratic.js
+tests/              node:test suites for src/quadratic.js and src/exact.js
 ```
 
 ## Limitations
+
+- Exact form: a square factor of the discriminant is pulled out by trial division up to 20 000. If a larger prime square is hiding in
+  Δ the radical is still correct but not fully simplified, and the working panel says so. The exact line was checked in headless Chrome
+  (`?a=1&b=-5&c=3` and three other equations); it was not tested on a phone or with a screen reader.
 
 - Real coefficients only. Coefficients beyond about 10¹⁵⁴ overflow b² in double precision.
 - Dragging the stretch handle keeps |a| ≥ 0.001 (at a = 0 the curve is a straight line), and the app says so while
