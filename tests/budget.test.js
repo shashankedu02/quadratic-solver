@@ -38,3 +38,13 @@ test("solve is fast: 200,000 solves under 400 ms; teach 2,000 lessons under 1.5 
   assert.ok(solveMs < 400, `${solveMs}`);
   assert.ok(teachMs < 1500, `${teachMs}`);
 });
+
+test("the page carries a strict Content-Security-Policy: own scripts only, no eval, no plugins, no outside connections", () => {
+  const html = readFileSync("index.html", "utf8");
+  const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] ?? "";
+  assert.match(policy, /script-src 'self'(;|$)/);
+  assert.match(policy, /connect-src 'self'/);
+  assert.match(policy, /object-src 'none'/);
+  assert.doesNotMatch(policy, /unsafe-eval|script-src[^;]*unsafe-inline|\*/);
+  assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)[^>]*>/, "no inline scripts");
+});
