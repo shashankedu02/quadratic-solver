@@ -25,4 +25,4 @@ Everything below runs in CI on every push (`.github/workflows/ci.yml`). Seeds ar
 - Real phones and screen readers: only a layout and labelling test in three engines. A screen-reader pass (NVDA/VoiceOver) has not been done.
 - Colour contrast is tested for text and graph colours in both themes, not for every state (hover, focus on every control).
 - Results for inputs whose true root is outside the float range (for example `a = 5e-324`) are reported as ±Infinity and shown as "—"; the discriminant is shown as "—" when it overflows, and as 0 when it underflows.
-- Speed budgets are generous guards (a typical run is about 15 ms for 200,000 solves on 2 CPUs), not benchmarks.
+- Speed budgets are generous guards (measured here: 200,000 solves in about 86 ms and 2,000 lessons in about 105 ms on 2 CPUs; shipped size 69 KB raw, 21.6 KB gzipped), not benchmarks.
