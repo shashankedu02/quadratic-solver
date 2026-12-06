@@ -1,3 +1,4 @@
+import { exactRoots } from "./exact.js";
 import {
   clampLeading,
   describe,
@@ -115,6 +116,12 @@ function render() {
     $("roots-note").textContent = "";
   }
 
+  const exactEl = $("roots-exact");
+  const exact = solution.kind === "invalid" || solution.kind === "not-quadratic" ? null : exactRoots(a, b, c);
+  const worthShowing = exact && /[/√i]/.test(exact.text); // plain integers are already exact on screen
+  exactEl.textContent = worthShowing ? `Exact: x = ${exact.text}` : "";
+  exactEl.hidden = !worthShowing;
+
   const d = solution.discriminant ?? Number.NaN;
   $("disc").textContent = `Δ = ${format(d)}`;
   $("disc-note").textContent =
@@ -162,6 +169,10 @@ function renderSteps(solution, facts) {
   } else if (solution.kind === "complex") {
     step("Δ < 0, so the roots are ", code("x = −b/2a ± i·√(−Δ)/2|a|"), " = ",
       code(`${formatComplex(solution.roots[1])}`), " and its conjugate.");
+  }
+  const exact = solution.kind === "invalid" ? null : exactRoots(a, b, c);
+  if (exact && /[/√i]/.test(exact.text)) {
+    step("Exact form (coefficients treated as exact decimals): ", code(`x = ${exact.text}`), exact.squarefree ? "" : " (the square root could not be fully simplified).");
   }
   step("Vertex: ", code(`h = −b/2a = ${format(facts.vertex.x)}`), ", ", code(`k = c − b²/4a = ${format(facts.vertex.y)}`), ".");
   step("Check with Vieta: ", code(`x₁ + x₂ = −b/a = ${format(facts.sum)}`), ", ", code(`x₁·x₂ = c/a = ${format(facts.product)}`), ".");

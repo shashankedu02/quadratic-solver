@@ -223,3 +223,14 @@ details summary .eyebrow { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+.exact {
+  margin: 0.4rem 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.exact[hidden] {
+  display: none;
+}
