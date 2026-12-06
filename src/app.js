@@ -1,4 +1,5 @@
 import { exactRoots } from "./exact.js";
+import { teach } from "./teach.js";
 import {
   clampLeading,
   describe,
@@ -140,6 +141,7 @@ function render() {
   factoredEl.classList.toggle("none", !factored);
 
   renderSteps(solution, facts);
+  renderLesson(solution);
   canvas.setAttribute(
     "aria-label",
     `Parabola y = ${formatStandard(a, b, c)}, opening ${facts.opens}, vertex at (${format(facts.vertex.x)}, ${format(facts.vertex.y)}).`,
@@ -176,6 +178,39 @@ function renderSteps(solution, facts) {
   }
   step("Vertex: ", code(`h = −b/2a = ${format(facts.vertex.x)}`), ", ", code(`k = c − b²/4a = ${format(facts.vertex.y)}`), ".");
   step("Check with Vieta: ", code(`x₁ + x₂ = −b/a = ${format(facts.sum)}`), ", ", code(`x₁·x₂ = c/a = ${format(facts.product)}`), ".");
+}
+
+function renderLesson(solution) {
+  const box = $("lesson");
+  const body = $("lesson-body");
+  body.replaceChildren();
+  const lesson = solution.kind === "invalid" ? null : teach(state.a, state.b, state.c);
+  box.hidden = false;
+  if (!lesson) {
+    body.append(el("p", "muted small", "Worked methods need a ≠ 0 and coefficients that are exact decimals (up to 6 decimal places). The numeric steps above still apply."));
+    return;
+  }
+  body.append(el("p", "lesson-hint", `Which method fits: ${lesson.hint.text}`));
+  for (const line of lesson.intro) body.append(el("p", "muted", line));
+  for (const method of lesson.methods) {
+    const d = el("details", "method");
+    d.dataset.method = method.id;
+    d.open = method.id === lesson.hint.method || (method.id === "completing-square" && lesson.hint.method === "square-root");
+    d.append(el("summary", null, method.title));
+    if (!method.available) d.append(el("p", "muted small", method.note));
+    else {
+      const ol = el("ol", "steps");
+      for (const text of method.steps) ol.append(el("li", null, text));
+      d.append(ol);
+    }
+    body.append(d);
+  }
+  const check = el("div", "exact-check");
+  check.append(el("h3", null, "Check by substitution"), el("p", "muted small", lesson.check.intro));
+  const ul = el("ul", "steps");
+  for (const text of lesson.check.lines) ul.append(el("li", null, text));
+  check.append(ul);
+  body.append(check);
 }
 
 // ---------------------------------------------------------------- graph
