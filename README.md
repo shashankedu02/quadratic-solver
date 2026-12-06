@@ -17,6 +17,7 @@ Exact roots shown under the decimals (real screenshot of the running page):
 
 - **Numerically stable roots.** The textbook formula (−b ± √Δ) / 2a subtracts two nearly equal numbers when b² ≫ 4ac.
   This app uses q = −(b + sign(b)·√Δ)/2, x₁ = q/a, x₂ = c/q instead.
+  - Measured comparison against the textbook formula, with the numbers reproduced by a test: [docs/PRECISION.md](docs/PRECISION.md).
   - Try the *Precision test* preset (a = 1, b = 10⁸, c = 1): both roots, −10⁸ and −10⁻⁸, come out accurate.
 - **Real, repeated and complex roots**, with the discriminant explained.
 - **Exact answers.** When the coefficients are exact decimals (up to 9 decimal places, 15 digits), roots are also shown exactly, with
@@ -69,6 +70,7 @@ The tests cover:
 index.html          markup and accessibility labels
 styles.css          dark/light design tokens and layout
 src/quadratic.js    pure maths: solve, describe, forms, view fitting (no DOM)
+scripts/precision.js reproduces the numbers in docs/PRECISION.md
 src/exact.js        exact roots with BigInt: fractions, simplified radicals, exact complex form (no DOM)
 src/app.js          interface: inputs, results, canvas graph, dragging, URL state
 tests/              node:test suites for src/quadratic.js and src/exact.js
