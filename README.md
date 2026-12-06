@@ -38,6 +38,7 @@ Exact roots shown under the decimals (real screenshot of the running page):
   - In the inputs: <kbd>↑</kbd>/<kbd>↓</kbd> step the value (<kbd>Shift</kbd> for ×10).
 - **Shareable links:** the coefficients live in the URL (`?a=1&b=-5&c=6`).
 - **Dark and light themes** that follow your system setting. No external fonts, scripts or trackers.
+- **Works offline** after one visit and can be installed (manifest + service worker). Text and graph colours are tested against WCAG contrast limits in both themes; see [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) for what was and was not checked.
 
 ## Run locally
 
@@ -55,6 +56,8 @@ No dependencies are needed.
 
 ```bash
 node --test tests/*.test.js
+node scripts/contrast.js        # prints the contrast table
+node --test tests/browser/offline.test.mjs   # needs Playwright and Chrome
 ```
 
 The tests cover:
@@ -67,6 +70,7 @@ The tests cover:
 - exact roots (`tests/exact.test.js`): rational, irrational, complex and repeated cases; simplified radicals; decimals scaled not
   rounded; inputs refused when not exact; and two generated checks: 3000 random equations where the exact roots agree with the numeric
   solver to 1e-9 relative, and 1500 where the exact Vieta identities (sum = −b/a, product = c/a) hold in exact arithmetic.
+- colour contrast (`tests/contrast.test.js`): every text colour at least 4.5:1 and every graph colour at least 3:1, in both themes;
 - teaching mode (`tests/teach.test.js`): a lesson is built for every equation in a grid of about 2,900 (integer and decimal coefficients) and
   the exact check verifies each one; factors expand back to the original coefficients; the completing-the-square right side equals
   Δ/4a²; the hint follows Δ; and a negative control shows the exact check rejects wrong roots.
@@ -80,6 +84,8 @@ src/quadratic.js    pure maths: solve, describe, forms, view fitting (no DOM)
 scripts/precision.js reproduces the numbers in docs/PRECISION.md
 src/exact.js        exact roots with BigInt: fractions, simplified radicals, exact complex form (no DOM)
 src/teach.js        worked solutions with self-checked steps and an exact substitution check (no DOM)
+sw.js, manifest.webmanifest, icons/   offline cache and install metadata
+scripts/contrast.js WCAG contrast table from the CSS tokens
 src/app.js          interface: inputs, results, canvas graph, dragging, URL state
 tests/              node:test suites for src/quadratic.js, src/exact.js and src/teach.js
 ```

@@ -594,3 +594,8 @@ const start = initialCoefficients();
 state.view = fitView(start.a, start.b, start.c);
 setCoefficients(start, { refit: false });
 document.querySelector('[data-preset="1,-5,6"]').classList.toggle("active", start.a === 1 && start.b === -5 && start.c === 6);
+
+// Offline support (see sw.js). Registration failure is harmless: the app works the same online.
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
