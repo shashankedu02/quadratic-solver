@@ -1,7 +1,7 @@
 // Offline support: the whole app is a handful of static files, cached on first load and served cache-first.
 // Bump VERSION when any listed file changes so old copies are replaced.
-const VERSION = "quadratic-solver-v1";
-const FILES = ["./", "index.html", "styles.css", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "src/app.js", "src/exact.js", "src/quadratic.js", "src/teach.js"];
+const VERSION = "quadratic-solver-v2";
+const FILES = ["./", "index.html", "styles.css", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "src/app.js", "src/exact.js", "src/quadratic.js", "src/teach.js", "src/parse.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));

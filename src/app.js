@@ -11,10 +11,12 @@ import {
   formatStandard,
   formatVertexForm,
   fromVertex,
+  gridValues,
   leadingFromPoint,
   niceStep,
   solve,
 } from "./quadratic.js";
+import { parse } from "./parse.js";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("graph");
@@ -34,12 +36,6 @@ const state = {
 };
 
 // ---------------------------------------------------------------- parsing and state
-
-function parse(text) {
-  const cleaned = String(text).trim().replace(/−/g, "-").replace(/\s+/g, "");
-  if (cleaned === "" || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(cleaned)) return Number.NaN;
-  return Number(cleaned);
-}
 
 function setCoefficients({ a, b, c }, { updateInputs = true, refit = true } = {}) {
   Object.assign(state, { a, b, c });
@@ -268,13 +264,13 @@ function draw() {
   const origin = toPx(0, 0);
   const labelY = Math.min(Math.max(origin.y + 14, 14), h - 6);
   const labelX = Math.min(Math.max(origin.x + 6, 6), w - 40);
-  for (let x = Math.ceil(xMin / xs) * xs; x <= xMax; x += xs) {
+  for (const x of gridValues(xMin, xMax, xs)) {
     const p = toPx(x, 0);
     ctx.strokeStyle = col.grid;
     line(p.x, 0, p.x, h);
     if (Math.abs(x) > xs / 2) ctx.fillText(format(x), p.x + 4, labelY);
   }
-  for (let y = Math.ceil(yMin / ys) * ys; y <= yMax; y += ys) {
+  for (const y of gridValues(yMin, yMax, ys)) {
     const p = toPx(0, y);
     ctx.strokeStyle = col.grid;
     line(0, p.y, w, p.y);

@@ -55,9 +55,10 @@ The maths lives in `src/quadratic.js`, separate from the interface, and is teste
 No dependencies are needed.
 
 ```bash
-node --test tests/*.test.js
+node --test tests/*.test.js     # includes property tests against 60-digit exact arithmetic, edge cases and size/speed budgets
 node scripts/contrast.js        # prints the contrast table
 node --test tests/browser/offline.test.mjs   # needs Playwright and Chrome
+BROWSER=firefox node --test tests/browser/ui.test.mjs   # chromium (default), firefox or webkit; see docs/TESTING.md
 ```
 
 The tests cover:

@@ -23,6 +23,26 @@ export function solve(a, b, c) {
     return { kind: "not-quadratic", message: "a cannot be 0: the equation would be linear, not quadratic." };
   }
 
+  // Scale all three by a power of two (exact in binary, and the roots do not change) so that b*b and 4*a*c can neither
+  // overflow nor turn into Infinity - Infinity for huge coefficients such as a = 1, b = 1e200.
+  const [sa, sb, sc, back] = rescale(a, b, c);
+  const solved = solveScaled(sa, sb, sc);
+  if (solved.discriminant !== undefined) solved.discriminant *= back;
+  return solved;
+}
+
+/** Multiply by 2^-e (two steps, so 2^-e itself never overflows) so the largest magnitude is near 1. Returns the scaled values and 2^(2e), the factor that restores the discriminant. */
+function rescale(a, b, c) {
+  const largest = Math.max(Math.abs(a), Math.abs(b), Math.abs(c));
+  const e = Math.floor(Math.log2(largest));
+  const half = Math.trunc(e / 2);
+  const rest = e - half;
+  const k1 = 2 ** -half;
+  const k2 = 2 ** -rest;
+  return [a * k1 * k2, b * k1 * k2, c * k1 * k2, 2 ** half * 2 ** half * 2 ** rest * 2 ** rest];
+}
+
+function solveScaled(a, b, c) {
   const discriminant = b * b - 4 * a * c;
   const scale = Math.max(b * b, Math.abs(4 * a * c));
   if (Math.abs(discriminant) <= ZERO_TOLERANCE * scale) {
@@ -89,6 +109,20 @@ export function niceStep(range, target = 8) {
   return nice * power;
 }
 
+/**
+ * The grid positions in [min, max] for a given step, computed by index (never by repeated addition, which stalls forever
+ * once the step is smaller than the spacing between floats). Returns [] for a non-finite window or more than `cap` lines.
+ */
+export function gridValues(min, max, step, cap = 400) {
+  if (![min, max, step].every(Number.isFinite) || !(step > 0) || max < min) return [];
+  const first = Math.ceil(min / step);
+  const last = Math.floor(max / step);
+  if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || last - first > cap) return []; // beyond 2^53, i++ would not advance
+  const out = [];
+  for (let i = first; i <= last; i++) out.push(i * step);
+  return out;
+}
+
 /** A graph window that shows the vertex, real roots and y-intercept with some margin. */
 export function fitView(a, b, c) {
   const { vertex } = describe(a, b, c);
@@ -102,13 +136,15 @@ export function fitView(a, b, c) {
   xMin -= pad;
   xMax += pad;
 
-  const ys = [0, vertex.y, c, evaluate(a, b, c, xMin), evaluate(a, b, c, xMax)];
+  // Values that overflow (huge coefficients) are left out so the window stays finite; the curve is then clipped by the canvas.
+  const ys = [0, vertex.y, c, evaluate(a, b, c, xMin), evaluate(a, b, c, xMax)].filter(Number.isFinite);
   let yMin = Math.min(...ys);
   let yMax = Math.max(...ys);
   const ySpan = Math.max(yMax - yMin, 1e-6);
   yMin -= ySpan * 0.1;
   yMax += ySpan * 0.1;
-  return { xMin, xMax, yMin, yMax };
+  const view = { xMin, xMax, yMin, yMax };
+  return Object.values(view).every(Number.isFinite) ? view : { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
 }
 
 /** Human-friendly number: up to 6 significant digits, scientific notation for extremes. */
